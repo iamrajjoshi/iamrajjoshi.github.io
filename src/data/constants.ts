@@ -33,9 +33,4 @@ export const navigation = [
     text: "Blog",
     ariaLabel: "Read Raj Joshi’s blog",
   },
-  {
-    href: "https://clips.rajjoshi.me/",
-    text: "Clips",
-    ariaLabel: "Browse Raj Joshi’s clips",
-  },
 ];
