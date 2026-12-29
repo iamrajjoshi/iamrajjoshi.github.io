@@ -1,6 +1,5 @@
 <div class="living-landscape" data-living-landscape hidden>
   <canvas aria-hidden="true"></canvas>
-  <button class="landscape-toggle" type="button" hidden>Pause landscape</button>
 </div>
 
 <style>
@@ -18,25 +17,6 @@
     pointer-events: none;
   }
 
-  .landscape-toggle {
-    position: absolute;
-    right: 0;
-    bottom: -1.35rem;
-    z-index: 1;
-    padding: 0.16rem 0.4rem;
-    border: 0;
-    border-radius: 0.2rem;
-    background: var(--background);
-    color: var(--faint);
-    font-size: var(--text-xs);
-    line-height: 1.5;
-    pointer-events: auto;
-  }
-
-  .landscape-toggle:hover {
-    color: var(--link-hover);
-  }
-
   @media (min-width: 900px) {
     .living-landscape {
       position: fixed;
@@ -44,11 +24,6 @@
       inset: auto 0 0;
       height: min(440px, 68vh);
       margin: 0;
-    }
-
-    .landscape-toggle {
-      right: 1rem;
-      bottom: 0.9rem;
     }
   }
 
@@ -67,7 +42,6 @@
   } from "../lib/living-landscape";
 
   let cleanup: (() => void) | undefined;
-  let userPaused = false;
 
   function setupLandscape() {
     cleanup?.();
@@ -77,9 +51,8 @@
       "[data-living-landscape]",
     );
     const canvas = landscape?.querySelector("canvas");
-    const toggle = landscape?.querySelector("button");
     const shell = document.querySelector<HTMLElement>(".site-shell");
-    if (!landscape || !canvas || !toggle || !shell) return;
+    if (!landscape || !canvas || !shell) return;
     const context = canvas.getContext("2d");
     if (!context) return;
 
@@ -140,14 +113,11 @@
         inViewport &&
         !document.hidden &&
         !motion.matches &&
-        !forcedColors.matches &&
-        !userPaused
+        !forcedColors.matches
       );
     }
 
     function syncPlayback() {
-      toggle!.hidden = motion.matches || forcedColors.matches;
-      toggle!.textContent = userPaused ? "Resume landscape" : "Pause landscape";
       if (timer !== undefined && !canPlay()) {
         window.clearInterval(timer);
         timer = undefined;
@@ -163,11 +133,6 @@
         }, FRAME_MS);
       }
       if (!document.hidden) draw();
-    }
-
-    function toggleMotion() {
-      userPaused = !userPaused;
-      syncPlayback();
     }
 
     function layoutChanged() {
@@ -195,7 +160,6 @@
       attributeFilter: ["data-theme"],
     });
 
-    toggle.addEventListener("click", toggleMotion);
     window.addEventListener("resize", layoutChanged);
     document.addEventListener("visibilitychange", syncPlayback);
     motion.addEventListener("change", syncPlayback);
@@ -208,7 +172,6 @@
       resizeObserver.disconnect();
       visibilityObserver.disconnect();
       themeObserver.disconnect();
-      toggle.removeEventListener("click", toggleMotion);
       window.removeEventListener("resize", layoutChanged);
       document.removeEventListener("visibilitychange", syncPlayback);
       motion.removeEventListener("change", syncPlayback);
