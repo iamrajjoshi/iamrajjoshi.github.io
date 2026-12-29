@@ -5,6 +5,16 @@ import Layout from "@layouts/Layout.astro";
 
 const projects = [
   {
+    name: "Rstack Code",
+    href: "https://github.com/iamrajjoshi/rstack-code",
+    description: "My customized T3 Code workspace for coding agents",
+  },
+  {
+    name: "Jevrons",
+    href: "https://jevrons.rajjoshi.me",
+    description: "Neural networks with live model API calls as neurons",
+  },
+  {
     name: "Willow",
     href: "https://getwillow.dev",
     description: "Git worktree manager for AI agent workflows",
@@ -15,34 +25,19 @@ const projects = [
     description: "Local diff reviews for coding agents",
   },
   {
-    name: "MojiPond",
-    href: "https://mojipond.com",
-    description: "Emoji and custom emote autocomplete for macOS",
-  },
-  {
-    name: "Inkpath",
-    href: "https://www.inkpath.dev",
-    description: "Static notes and documentation sites from Markdown",
-  },
-  {
-    name: "Current",
-    href: "https://usecurrent.dev",
-    description: "Daily notes for macOS",
-  },
-  {
-    name: "Curfew",
-    href: "https://github.com/iamrajjoshi/curfew",
-    description: "Local-first terminal curfew for your quiet hours",
-  },
-  {
-    name: "Error Generator",
-    href: "https://github.com/getsentry/error-generator",
-    description: "Send sample Sentry errors to your project",
-  },
-  {
     name: "Mermotion",
     href: "/mermotion/",
     description: "Animated Mermaid diagrams",
+  },
+  {
+    name: "Pixelctl",
+    href: "https://github.com/iamrajjoshi/pixelctl",
+    description: "Programmable pixel clocks with live developer telemetry",
+  },
+  {
+    name: "MojiPond",
+    href: "https://mojipond.com",
+    description: "Emoji and custom emote autocomplete for macOS",
   },
 ];
 
@@ -107,7 +102,7 @@ const writing = (await getCollection("blog"))
   </section>
 
   <section class="link-list projects" aria-labelledby="projects-heading">
-    <h2 id="projects-heading">Things I have built</h2>
+    <h2 id="projects-heading">Things I’ve made</h2>
     <ul>
       {
         projects.map((project) => (
