@@ -1,0 +1,225 @@
+<div class="living-landscape" data-living-landscape hidden>
+  <canvas aria-hidden="true"></canvas>
+  <button class="landscape-toggle" type="button" hidden>Pause landscape</button>
+</div>
+
+<style>
+  .living-landscape {
+    position: relative;
+    height: 130px;
+    margin-top: 2rem;
+    pointer-events: none;
+  }
+
+  canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+
+  .landscape-toggle {
+    position: absolute;
+    right: 0;
+    bottom: -1.35rem;
+    z-index: 1;
+    padding: 0.16rem 0.4rem;
+    border: 0;
+    border-radius: 0.2rem;
+    background: var(--background);
+    color: var(--faint);
+    font-size: var(--text-xs);
+    line-height: 1.5;
+    pointer-events: auto;
+  }
+
+  .landscape-toggle:hover {
+    color: var(--link-hover);
+  }
+
+  @media (min-width: 900px) {
+    .living-landscape {
+      position: fixed;
+      z-index: 0;
+      inset: auto 0 0;
+      height: min(440px, 68vh);
+      margin: 0;
+    }
+
+    .landscape-toggle {
+      right: 1rem;
+      bottom: 0.9rem;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .living-landscape {
+      display: none !important;
+    }
+  }
+</style>
+
+<script>
+  import {
+    DOT_PX,
+    FRAME_MS,
+    visitLandscapeDots,
+  } from "../lib/living-landscape";
+
+  let cleanup: (() => void) | undefined;
+  let userPaused = false;
+
+  function setupLandscape() {
+    cleanup?.();
+    cleanup = undefined;
+
+    const landscape = document.querySelector<HTMLElement>(
+      "[data-living-landscape]",
+    );
+    const canvas = landscape?.querySelector("canvas");
+    const toggle = landscape?.querySelector("button");
+    const shell = document.querySelector<HTMLElement>(".site-shell");
+    if (!landscape || !canvas || !toggle || !shell) return;
+    const context = canvas.getContext("2d");
+    if (!context) return;
+
+    const ctx = context;
+    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const desktop = window.matchMedia("(min-width: 900px)");
+    const forcedColors = window.matchMedia("(forced-colors: active)");
+    let seconds = 0;
+    let last = performance.now();
+    let timer: number | undefined;
+    let inViewport = false;
+    let width = 0;
+    let height = 0;
+    let protectedHalfWidth = 0;
+    let baseColor = "";
+    let accentColor = "";
+
+    function draw() {
+      if (width <= 0 || height <= 0) return;
+      ctx.clearRect(0, 0, width, height);
+      visitLandscapeDots(
+        width,
+        height,
+        seconds,
+        protectedHalfWidth,
+        (x, y, alpha, accent) => {
+          ctx.fillStyle = accent ? accentColor : baseColor;
+          ctx.globalAlpha = alpha;
+          ctx.fillRect(x, y, DOT_PX, DOT_PX);
+        },
+      );
+      ctx.globalAlpha = 1;
+    }
+
+    function colors() {
+      const style = getComputedStyle(document.documentElement);
+      baseColor = style.getPropertyValue("--text").trim();
+      accentColor = style.getPropertyValue("--link").trim();
+      draw();
+    }
+
+    function resize() {
+      const rect = canvas!.getBoundingClientRect();
+      width = rect.width;
+      height = rect.height;
+      protectedHalfWidth = desktop.matches
+        ? shell!.getBoundingClientRect().width / 2 + 35
+        : 0;
+      const scale = Math.min(window.devicePixelRatio || 1, 2);
+      canvas!.width = Math.round(width * scale);
+      canvas!.height = Math.round(height * scale);
+      ctx.setTransform(scale, 0, 0, scale, 0, 0);
+      draw();
+    }
+
+    function canPlay() {
+      return (
+        inViewport &&
+        !document.hidden &&
+        !motion.matches &&
+        !forcedColors.matches &&
+        !userPaused
+      );
+    }
+
+    function syncPlayback() {
+      toggle!.hidden = motion.matches || forcedColors.matches;
+      toggle!.textContent = userPaused ? "Resume landscape" : "Pause landscape";
+      if (timer !== undefined && !canPlay()) {
+        window.clearInterval(timer);
+        timer = undefined;
+      }
+      if (timer === undefined && canPlay()) {
+        last = performance.now();
+        timer = window.setInterval(() => {
+          if (!canPlay()) return;
+          const now = performance.now();
+          seconds += (now - last) / 1000;
+          last = now;
+          draw();
+        }, FRAME_MS);
+      }
+      if (!document.hidden) draw();
+    }
+
+    function toggleMotion() {
+      userPaused = !userPaused;
+      syncPlayback();
+    }
+
+    function layoutChanged() {
+      resize();
+      syncPlayback();
+    }
+
+    landscape.hidden = false;
+    colors();
+    resize();
+
+    const resizeObserver = new ResizeObserver(resize);
+    resizeObserver.observe(landscape);
+    resizeObserver.observe(shell);
+
+    const visibilityObserver = new IntersectionObserver(([entry]) => {
+      inViewport = entry?.isIntersecting ?? false;
+      syncPlayback();
+    });
+    visibilityObserver.observe(landscape);
+
+    const themeObserver = new MutationObserver(colors);
+    themeObserver.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["data-theme"],
+    });
+
+    toggle.addEventListener("click", toggleMotion);
+    window.addEventListener("resize", layoutChanged);
+    document.addEventListener("visibilitychange", syncPlayback);
+    motion.addEventListener("change", syncPlayback);
+    desktop.addEventListener("change", layoutChanged);
+    forcedColors.addEventListener("change", layoutChanged);
+    syncPlayback();
+
+    cleanup = () => {
+      if (timer !== undefined) window.clearInterval(timer);
+      resizeObserver.disconnect();
+      visibilityObserver.disconnect();
+      themeObserver.disconnect();
+      toggle.removeEventListener("click", toggleMotion);
+      window.removeEventListener("resize", layoutChanged);
+      document.removeEventListener("visibilitychange", syncPlayback);
+      motion.removeEventListener("change", syncPlayback);
+      desktop.removeEventListener("change", layoutChanged);
+      forcedColors.removeEventListener("change", layoutChanged);
+    };
+  }
+
+  document.addEventListener("astro:page-load", setupLandscape);
+  document.addEventListener("astro:before-swap", () => {
+    cleanup?.();
+    cleanup = undefined;
+  });
+</script>
