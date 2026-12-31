@@ -301,6 +301,18 @@ button {
   text-align: center;
 }
 
+.visitor-counter {
+  margin: 0;
+}
+
+.visitor-counter img {
+  display: inline-block;
+  width: auto;
+  height: 1em;
+  vertical-align: -0.13em;
+  border: 1px solid #acaaa4;
+}
+
 .commit-link {
   display: inline-flex;
   min-height: 2.75rem;

@@ -200,6 +200,24 @@ const commitUrl = commitSha ? `${repo}/commit/${commitSha}` : repo;
         <slot />
       </main>
       <footer class="site-footer">
+        {
+          !noindex && (
+            <p class="visitor-counter">
+              This site has been viewed at least{" "}
+              <img
+                src="https://hits.sh/rajjoshi.me/visitor-counter-20261230.svg?style=flat-square&label=%20&color=eeeeee&labelColor=eeeeee"
+                alt="the displayed hit count"
+                title="Recorded page views since December 2026, not unique visitors"
+                height="16"
+                decoding="async"
+                fetchpriority="low"
+                referrerpolicy="no-referrer"
+                onerror="this.parentElement.hidden = true"
+              />{" "}
+              times.
+            </p>
+          )
+        }
         <a class="commit-link" href={commitUrl} aria-label={commitLabel}>
           {commitSha ?? "Source"}
         </a>
