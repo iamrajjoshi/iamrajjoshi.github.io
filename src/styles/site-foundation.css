@@ -308,8 +308,8 @@ button {
 .visitor-counter img {
   display: inline-block;
   width: auto;
-  height: 1em;
-  vertical-align: -0.13em;
+  height: 20px;
+  vertical-align: middle;
   border: 1px solid #acaaa4;
 }
 
